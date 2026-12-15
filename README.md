@@ -200,6 +200,23 @@ Then in Studio: *"Upgrade aip-demo-01 to 1.9.0, window in 10 days."* The agent p
 
 > Run the orchestrator's `langgraph dev` with `--no-reload` while `mda dev` is running. Otherwise `upgrade-operator/.mda/dev/.venv` changes trigger reloads in the orchestrator. Never run two orchestrator dev servers from the same directory: they share `.langgraph_api/` persistence.
 
+## Running the Temporal runtime
+
+The same orchestrator also runs on [Temporal](https://temporal.io), alongside the LangGraph runtime. The registry, planner, sub-agents, idempotent tools, saga ordering and report are shared; `temporal/` adds the workflow, activities, worker and CLI. Full details, the step mapping and the deviations from the design in `docs/exploration/` are in [temporal/README.md](temporal/README.md).
+
+```bash
+uv sync --all-extras
+docker compose -f temporal/docker-compose.yml up -d      # Temporal dev server: :7233, Web UI http://localhost:8233
+uv run python -m temporal.worker                          # in its own terminal
+uv run python -m temporal.starter start "Upgrade the AI platform cluster to 1.9.0" --id upgrade-demo \
+    -p cluster_id=c1 -p target_version=1.9.0 -p maintenance_window_delay=10d
+uv run python -m temporal.starter approve upgrade-demo --approver cab
+uv run python -m temporal.starter override-timer upgrade-demo --by oncall
+uv run python -m temporal.starter result upgrade-demo
+uv run pytest -q tests/test_temporal.py                   # time-skipping tests
+uv run python -m temporal.e2e                             # end to end against the dev server, incl. a hard kill
+```
+
 ## Verified
 
 `langgraph 1.2.24`, `langgraph-api 0.18.5` (local), Agent Server on LangSmith Cloud (hosted), `managed-deepagents 0.10.5`:
@@ -208,6 +225,7 @@ Then in Studio: *"Upgrade aip-demo-01 to 1.9.0, window in 10 days."* The agent p
 - Notebook executed end to end **against the local dev server and against the hosted deployment** (Postgres runtime): parallel gates, independent resume, 10-day wake, **live cron wake** (105 s local, 118 s hosted), kill/resume, lost response, saga, cert rotation. The `os._exit(137)` hard kill runs locally by design.
 - Operator, local (`mda dev`): plan preview → HITL on start → CAB approval with ticket → failure demo → saga rollback → async investigator postmortem → memory writes.
 - Operator, hosted: connection to the hosted orchestrator, gateway model, `list_active_workflows`, and runtime schedule creation (`watch_workflow`) plus the declared digest schedule.
+- Temporal runtime (`temporalio 1.38.0`): `tests/test_temporal.py` 13/13 passing on the time-skipping test server; `python -m temporal.e2e` passing against the docker-compose dev server (gates with a real timer, override, saga, rejection, hard kill with worker takeover and history replay).
 - Not yet verified: a runtime-scheduled check firing end to end, and the LangSmith experiment upload (`evals/run_evals.py` without `--local`).
 
 ## Repo layout
@@ -219,7 +237,8 @@ src/mock_platform/              # mocked AI platform control plane + tools (no r
 scripts/                        # create_cron, trigger_waker, hard_kill_demo
 evals/                          # evaluators + LangSmith experiment runner
 notebooks/walkthrough.ipynb     # the demo
-tests/                          # scenario tests
+tests/                          # scenario tests (LangGraph and Temporal)
+temporal/                       # Temporal runtime: workflow, activities, worker, starter CLI, e2e, docker-compose
 upgrade-operator/               # Managed Deep Agent on top (own pyproject, .env, mda CLI)
 docs/architecture.{svg,png}, docs/managed-deep-agents.{svg,png}
 langgraph.json                  # graphs: orchestrator, waker, planner

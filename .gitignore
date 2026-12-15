@@ -17,3 +17,4 @@ __pycache__/
 .mda/
 .ipynb_checkpoints/
 .DS_Store
+.temporal-demo/

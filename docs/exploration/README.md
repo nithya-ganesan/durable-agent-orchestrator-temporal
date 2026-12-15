@@ -1,6 +1,6 @@
 # Exploration: running the orchestrator in Docker, demos, and a Temporal comparison
 
-Notes and artifacts from running this repo locally in Docker (`uv run langgraph up`, Agent Server on `:8123`), recording demos, and sketching how the same design would look on [Temporal](https://temporal.io). Everything Temporal-related here is a **proposed design**: this repo contains no Temporal code.
+Notes and artifacts from running this repo locally in Docker (`uv run langgraph up`, Agent Server on `:8123`), recording demos, and sketching how the same design would look on [Temporal](https://temporal.io). The Temporal diagrams here are the **proposed design**. It has since been implemented in [`temporal/`](../../temporal/README.md); see that README for the step mapping and where the code deviates from these diagrams.
 
 ## Diagrams
 
@@ -13,7 +13,7 @@ Each diagram comes as an editable SVG plus a 2× PNG.
 | [architecture-temporal-numbered.svg](architecture-temporal-numbered.svg) / [.png](architecture-temporal-numbered.png) | The Temporal architecture, with the same step numbers as the Agent Server version |
 | [architecture-compare.svg](architecture-compare.svg) / [.png](architecture-compare.png) | Both numbered architectures side by side, plus a strip of the main swaps |
 | [workflow-steps.svg](workflow-steps.svg) / [.png](workflow-steps.png) | The 15 numbered steps of one run, each mapped to its file and function in `src/durable_orchestrator/`, with branch points |
-| [workflow-steps-temporal.svg](workflow-steps-temporal.svg) / [.png](workflow-steps-temporal.png) | The same steps on Temporal. Each step has hypothetical code, its LangGraph counterpart and a tag: same, changed, automatic, gone or new |
+| [workflow-steps-temporal.svg](workflow-steps-temporal.svg) / [.png](workflow-steps-temporal.png) | The same steps on Temporal. Each step has proposed code (implemented in `temporal/`), its LangGraph counterpart and a tag: same, changed, automatic, gone or new |
 | [workflow-steps-compare.svg](workflow-steps-compare.svg) / [.png](workflow-steps-compare.png) | Both step diagrams side by side |
 
 ### Architecture: Agent Server vs Temporal

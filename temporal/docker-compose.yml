@@ -1,0 +1,31 @@
+# Temporal dev server for the Temporal runtime (frontend :7233, Web UI :8233).
+# Uses non-conflicting ports with the LangGraph stack (:8123). Data lives in a named volume.
+#
+#   docker compose -f temporal/docker-compose.yml up -d
+#   docker compose -f temporal/docker-compose.yml down        # add -v to wipe workflow history
+name: dao-temporal
+
+services:
+  temporal:
+    image: temporalio/temporal:${TEMPORAL_CLI_VERSION:-latest}
+    command:
+      - server
+      - start-dev
+      - --ip=0.0.0.0
+      - --ui-port=8233
+      - --db-filename=/data/temporal.db
+    entrypoint: ["temporal"]
+    user: "0:0"  # the named volume is root-owned
+    ports:
+      - "${TEMPORAL_PORT:-7233}:7233"
+      - "${TEMPORAL_UI_PORT:-8233}:8233"
+    volumes:
+      - temporal-data:/data
+    healthcheck:
+      test: ["CMD", "temporal", "operator", "cluster", "health", "--address", "localhost:7233"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  temporal-data:

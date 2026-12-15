@@ -28,7 +28,8 @@ from durable_orchestrator.errors import StepFailure, TransientInfraError
 from durable_orchestrator.gates import run_gate
 from durable_orchestrator.planner import PlanningError, build_plan
 from durable_orchestrator.registry import Registry, load_registry
-from durable_orchestrator.saga import compensation_blocked, compensation_stack, next_compensation
+from durable_orchestrator.report import build_report
+from durable_orchestrator.saga import compensation_blocked, next_compensation
 from durable_orchestrator.subagent import run_subagent
 from durable_orchestrator.timeutil import iso, utcnow
 
@@ -197,37 +198,8 @@ def build_graph(registry: Registry, *, checkpointer=None, store=None):
         plan_ = state.get("plan")
         if not plan_:
             return {"status": "failed", "report": {"status": "failed", "error": state.get("error")}}
-        results = state.get("results", {})
-        comps = state.get("compensations", {})
-        failed = [s for s, r in results.items() if r["status"] == "failed"]
-        if not failed and all(results.get(s, {}).get("status") == "succeeded" for s in plan_["steps"]):
-            status = "succeeded"
-        elif compensation_blocked(comps):
-            status = "compensation_failed"
-        elif failed and comps and all(s in comps for s in compensation_stack(plan_, results)):
-            status = "rolled_back"
-        else:
-            status = "failed"
-        report = {
-            "status": status,
-            "goal": plan_["goal"],
-            "target": plan_["target"],
-            "failed_steps": {s: results[s].get("error") for s in failed},
-            "steps": [
-                {
-                    "id": s,
-                    "status": results.get(s, {}).get("status", "not_run"),
-                    "round": results.get(s, {}).get("round"),
-                    "attempt": results.get(s, {}).get("attempt"),
-                }
-                for layer in plan_["layers"]
-                for s in layer
-            ],
-            "compensations": [
-                {"undo": s, "agent": c["agent"], "status": c["status"], "tool_results": c.get("tool_results")}
-                for s, c in comps.items()
-            ],
-        }
+        report = build_report(plan_, state.get("results", {}), state.get("compensations", {}))
+        status = report["status"]
         return {"status": status, "report": report, "events": [_event(state.get("round", 0), "finalize", status)]}
 
     g = StateGraph(OrchestratorState, input_schema=InputState)
