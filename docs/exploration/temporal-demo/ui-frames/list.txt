@@ -1,0 +1,19 @@
+ui-frames/shots/01_list.png|Workflow list on localhost:8233: every orchestration is one OrchestratorWorkflow execution: the demo runs, a rolled-back saga, a Continue-As-New chain.
+ui-frames/shots/02_timeline.png|A new run, ui-walkthrough: planner and P0-P3 activities done, then it parks on two parallel gates. The yellow bar is the P4b maintenance-window durable timer.
+ui-frames/shots/03_pending.png|Pending Activities is empty: while it waits on the gates the run holds no worker slot and no thread, just a timer and a wait_condition in history.
+ui-frames/shots/04_query_status.png|Queries tab, status query: completed steps plus waiting = the P4a approval gate and the P4b timer gate. Queries are read-only and never touch history.
+ui-frames/shots/05_query_state.png|The state query returns the full orchestration state: plan, step results, idempotency keys and the event log the LangGraph runtime kept in checkpoints.
+ui-frames/shots/06_update_dialog.png|More Actions > Send an Update: approve with step_id P4a_change_approval. The update validator rejects an unknown or already-decided gate before it reaches history.
+ui-frames/shots/07_after_update.png|The update is accepted and completed as events in history: the approval gate is now resolved durably and the caller got a synchronous result.
+ui-frames/shots/08_signal_dialog.png|More Actions > Send a Signal: override_timer by oncall. Instead of waiting days for the maintenance window, the timer gate is released now.
+ui-frames/shots/09_completed.png|Run COMPLETED. The timeline shows the approve update and override_timer signal markers, the cancelled timer, then P5 upgrade and P6 health verification.
+ui-frames/shots/10_history.png|Event History, All view: every workflow task, activity schedule/start/complete and timer is an event. This history replaces checkpoints and the resume logic.
+ui-frames/shots/11_history_compact.png|Compact view groups it: Signal received, Workflow Update, Timer, and one row per activity with its attempt number. Replay of this history rebuilds the state.
+ui-frames/shots/13_saga_timeline.png|A saga run: P5 upgrade fails with a non-retryable StepFailure (red). The workflow's except branch runs compensation activities in reverse order.
+ui-frames/shots/14_saga_compact.png|Compact history of the rolled-back run: compensate P5_upgrade, then compensate P3_prepare_stage. The result reports status rolled_back.
+ui-frames/shots/16_crash_attempt1.png|Crash test, ui-crash: the worker is killed (exit 137) mid P2_backup_verify. The server detects it by heartbeat timeout and attempt 2/3 is already STARTED on a second worker.
+ui-frames/shots/17_crash_attempt2.png|That second worker hit the same kill fault. Attempt 3/3 is now SCHEDULED with the heartbeat-timeout failure attached, waiting for any live worker on ui-crash-q.
+ui-frames/shots/18_crash_resumed.png|A fresh worker starts and the run resumes where it stopped: P2_backup_verify completes on attempt 3, P3 runs, and the run parks on the gates again.
+ui-frames/shots/18b_crash_all.png|Full history after the resume: the completed activity carries activity_attempt 3, and the steps that already finished were never re-run. Replay, not re-execution.
+ui-frames/shots/19_can_list.png|Continue-As-New: demo-can was started with --max-rounds-per-run 2, so one logical orchestration is a chain of three runs: two CONTINUED AS NEW, one COMPLETED.
+ui-frames/shots/20_can_first_run.png|The first run's history ends in Workflow Execution Continued As New, carrying state forward so histories stay small for very long orchestrations.

@@ -217,6 +217,8 @@ uv run pytest -q tests/test_temporal.py                   # time-skipping tests
 uv run python -m temporal.e2e                             # end to end against the dev server, incl. a hard kill
 ```
 
+Recorded demos (captioned terminal demo and Temporal Web UI walkthrough) and their talk track are in [docs/exploration/temporal-demo/](docs/exploration/temporal-demo/temporal-demo-talk-track.md).
+
 ## Verified
 
 `langgraph 1.2.24`, `langgraph-api 0.18.5` (local), Agent Server on LangSmith Cloud (hosted), `managed-deepagents 0.10.5`:
