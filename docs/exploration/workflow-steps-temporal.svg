@@ -1,0 +1,219 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1268" viewBox="0 0 1280 1268" font-family="Inter, Helvetica, Arial, sans-serif">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+<marker id="arrO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c2410c"/></marker>
+<style>.ts{font-size:11px;fill:#334155} .tx{font-size:10px;fill:#64748b} .lg{font-size:9.6px;fill:#64748b;font-style:italic} .hb{font-size:13px;font-weight:700;fill:#0f172a}
+.code{font-family:Menlo, SFMono-Regular, monospace;font-size:9.6px;fill:#0f766e} .sec{font-size:10.5px;font-weight:700;fill:#475569;letter-spacing:0.6px}
+.ln{stroke:#475569;stroke-width:1.5;fill:none;marker-end:url(#arr)} .lo{stroke:#c2410c;stroke-width:1.6;fill:none;marker-end:url(#arrO);stroke-dasharray:6 3}</style></defs>
+<rect width="1280" height="1268" fill="#ffffff"/>
+<text x="24" y="34" font-size="20" font-weight="700" fill="#0f172a">How one run would work on Temporal: the same numbered steps, proposed code</text>
+<rect x="926" y="16" width="330" height="26" rx="13" style="fill:#fef3c7;stroke:#d97706"/>
+<text x="1091" y="33" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#92400e">PROPOSED DESIGN · no Temporal code exists yet</text>
+<text x="24" y="56" class="ts">Row-for-row counterpart of workflow-steps.png. Paths under temporal/ (workflows/, activities/, worker.py, starter.py) are hypothetical; src/ modules are real and reused.</text>
+<text x="24" y="74" class="tx">Each row: what happens on Temporal · <tspan style="font-family:Menlo, monospace;fill:#0f766e">proposed code (temporalio SDK)</tspan> · <tspan font-style="italic">today's LangGraph counterpart</tspan>. Tags:</text>
+<rect x="604" y="63" width="33" height="15" rx="7.5" style="fill:#dcfce7;stroke:#16a34a"/><text x="620.4" y="74" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#166534">same</text>
+<rect x="644.8" y="63" width="51" height="15" rx="7.5" style="fill:#dbeafe;stroke:#2563eb"/><text x="670.5" y="74" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#1e40af">changed</text>
+<rect x="704.1999999999999" y="63" width="64" height="15" rx="7.5" style="fill:#ccfbf1;stroke:#0f766e"/><text x="736.1" y="74" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#115e59">automatic</text>
+<rect x="776.0" y="63" width="33" height="15" rx="7.5" style="fill:#f1f5f9;stroke:#94a3b8"/><text x="792.4" y="74" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#475569">gone</text>
+<rect x="816.8" y="63" width="27" height="15" rx="7.5" style="fill:#f3e8ff;stroke:#9333ea"/><text x="830.1" y="74" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#6b21a8">new</text>
+<text x="44" y="104" class="sec">1 · START AND PLAN</text>
+<rect x="44" y="112" width="808" height="52" rx="8" style="fill:#f1f5f9;stroke:#94a3b8"/>
+<circle cx="64" cy="138.0" r="10" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="64" y="142.1" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#ffffff">1</text>
+<text x="84" y="131" class="hb">Start a run</text>
+<rect x="84" y="140" width="51" height="15" rx="7.5" style="fill:#dbeafe;stroke:#2563eb"/><text x="109.7" y="151" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#1e40af">changed</text>
+<text x="250" y="127" class="ts">Operator, CLI or Temporal UI starts a workflow; the workflow ID (upgrade-…) takes the place of the thread</text>
+<text x="250" y="142" class="code">starter.py: client.start_workflow(OrchestratorWorkflow.run, inp, id=&quot;upgrade-…&quot;, task_queue=…)</text>
+<text x="250" y="157" class="lg">LangGraph: client.runs.create(thread, &quot;orchestrator&quot;) · same input {goal, params, faults}</text>
+<rect x="44" y="170" width="808" height="52" rx="8" style="fill:#f5f3ff;stroke:#7c3aed"/>
+<circle cx="64" cy="196.0" r="10" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="64" y="200.1" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#ffffff">2</text>
+<text x="84" y="189" class="hb">Load the registry</text>
+<rect x="84" y="198" width="33" height="15" rx="7.5" style="fill:#dcfce7;stroke:#16a34a"/><text x="100.4" y="209" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#166534">same</text>
+<text x="250" y="185" class="ts">Same YAML and loader, but read inside an activity so workflow code does no file I/O</text>
+<text x="250" y="200" class="code">activities/plan.py: @activity.defn plan_activity → registry.load_registry() · agents.yaml</text>
+<text x="250" y="215" class="lg">LangGraph: loaded at import in graph.py · registry.py and registry/agents.yaml reused unchanged</text>
+<rect x="44" y="228" width="808" height="52" rx="8" style="fill:#dbeafe;stroke:#3b82f6"/>
+<circle cx="64" cy="254.0" r="10" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="64" y="258.1" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#ffffff">3</text>
+<text x="84" y="247" class="hb">Plan</text>
+<rect x="84" y="256" width="33" height="15" rx="7.5" style="fill:#dcfce7;stroke:#16a34a"/><text x="100.4" y="267" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#166534">same</text>
+<text x="250" y="243" class="ts">planner.build_plan() runs unchanged in that activity; the returned plan is recorded in history</text>
+<text x="250" y="258" class="code">workflows/orchestrator.py: plan = await workflow.execute_activity(plan_activity, inp, …)</text>
+<text x="250" y="273" class="lg">LangGraph: plan node → planner.py build_plan() · same function, same layers and wake_at</text>
+<text x="44" y="302" class="sec">2 · EXECUTION LOOP  (plain Python loop inside OrchestratorWorkflow.run)</text>
+<rect x="44" y="310" width="808" height="52" rx="8" style="fill:#dbeafe;stroke:#3b82f6"/>
+<circle cx="64" cy="336.0" r="10" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="64" y="340.1" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#ffffff">4</text>
+<text x="84" y="329" class="hb">Dispatch and route</text>
+<rect x="84" y="338" width="51" height="15" rx="7.5" style="fill:#dbeafe;stroke:#2563eb"/><text x="109.7" y="349" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#1e40af">changed</text>
+<text x="250" y="325" class="ts">Start one activity per ready step, wait for any to finish, recompute ready steps, repeat</text>
+<text x="250" y="340" class="code">OrchestratorWorkflow.run: ready-step loop · await workflow.wait(tasks, return_when=FIRST_COMPLETED)</text>
+<text x="250" y="355" class="lg">LangGraph: dispatch node + route() → Send(&quot;run_step&quot;) ×N · same rule: all deps succeeded</text>
+<rect x="44" y="368" width="808" height="52" rx="8" style="fill:#dbeafe;stroke:#3b82f6"/>
+<circle cx="64" cy="394.0" r="10" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="64" y="398.1" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#ffffff">5</text>
+<text x="84" y="387" class="hb">Run step → sub-agent</text>
+<rect x="84" y="396" width="33" height="15" rx="7.5" style="fill:#dcfce7;stroke:#16a34a"/><text x="100.4" y="407" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#166534">same</text>
+<text x="250" y="383" class="ts">run_step activity builds the StepContext and calls the same sub-agent; LLM calls stay out of the workflow</text>
+<text x="250" y="398" class="code">activities/run_step.py: @activity.defn run_step → subagent.py run_subagent() (unchanged)</text>
+<text x="250" y="413" class="lg">LangGraph: run_step node → run_subagent() · same create_agent + registry tools</text>
+<rect x="44" y="426" width="808" height="52" rx="8" style="fill:#f1f5f9;stroke:#94a3b8"/>
+<circle cx="64" cy="452.0" r="10" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="64" y="456.1" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#ffffff">6</text>
+<text x="84" y="445" class="hb">Idempotent tool call</text>
+<rect x="84" y="454" width="33" height="15" rx="7.5" style="fill:#dcfce7;stroke:#16a34a"/><text x="100.4" y="465" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#166534">same</text>
+<text x="250" y="441" class="ts">Same key scheme with the workflow ID; the ledger moves from the LangGraph Store to an app Postgres</text>
+<text x="250" y="456" class="code">context.idempotency_key(activity.info().workflow_id, step_key, op) → MockPlatform.apply() on app DB</text>
+<text x="250" y="471" class="lg">LangGraph: key thread_id/step/op, ledger in the Agent Server Store · Temporal is not a KV store</text>
+<rect x="44" y="484" width="808" height="52" rx="8" style="fill:#ccfbf1;stroke:#0f766e"/>
+<circle cx="64" cy="510.0" r="10" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="64" y="514.1" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#ffffff">7</text>
+<text x="84" y="503" class="hb">Checkpoint → history</text>
+<rect x="84" y="512" width="64" height="15" rx="7.5" style="fill:#ccfbf1;stroke:#0f766e"/><text x="115.9" y="523" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#115e59">automatic</text>
+<text x="250" y="499" class="ts">Every activity scheduled/completed, signal, update and timer is appended to history by the server</text>
+<text x="250" y="514" class="code">no app code: Temporal Server history · workflow state = instance attributes, rebuilt by replay</text>
+<text x="250" y="529" class="lg">LangGraph: checkpointer per super-step + OrchestratorState _merge reducers · reducers not needed</text>
+<rect x="44" y="542" width="808" height="52" rx="8" style="fill:#eff6ff;stroke:#3b82f6"/>
+<circle cx="64" cy="568.0" r="10" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="64" y="572.1" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#ffffff">8</text>
+<text x="84" y="561" class="hb">Retry transient errors</text>
+<rect x="84" y="570" width="51" height="15" rx="7.5" style="fill:#dbeafe;stroke:#2563eb"/><text x="109.7" y="581" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#1e40af">changed</text>
+<text x="250" y="557" class="ts">Retry moves onto the activity call; StepFailure raised as non-retryable so it skips retries</text>
+<text x="250" y="572" class="code">retry_policy=RetryPolicy(maximum_attempts=3, initial_interval=timedelta(seconds=0.5))</text>
+<text x="250" y="587" class="lg">LangGraph: node RetryPolicy(retry_on=TransientInfraError) · ApplicationError(non_retryable=True)</text>
+<text x="44" y="616" class="sec">3 · GATES  (the workflow just awaits; nothing is interrupted)</text>
+<rect x="44" y="624" width="808" height="52" rx="8" style="fill:#fef3c7;stroke:#d97706"/>
+<circle cx="64" cy="650.0" r="10" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="64" y="654.1" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#ffffff">9</text>
+<text x="84" y="643" class="hb">Approval gate</text>
+<rect x="84" y="652" width="51" height="15" rx="7.5" style="fill:#dbeafe;stroke:#2563eb"/><text x="109.7" y="663" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#1e40af">changed</text>
+<text x="250" y="639" class="ts">Workflow waits on a condition; operator sends an Update; a validator rejects malformed answers</text>
+<text x="250" y="654" class="code">@workflow.update approve · @approve.validator · await workflow.wait_condition(lambda: decided)</text>
+<text x="250" y="669" class="lg">LangGraph: gates._approval() interrupt() + Command(resume) · re-ask becomes a validator error</text>
+<rect x="44" y="682" width="808" height="52" rx="8" style="fill:#fef3c7;stroke:#d97706"/>
+<circle cx="64" cy="708.0" r="10" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="64" y="712.1" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#ffffff">10</text>
+<text x="84" y="701" class="hb">Timer gate</text>
+<rect x="84" y="710" width="51" height="15" rx="7.5" style="fill:#dbeafe;stroke:#2563eb"/><text x="109.7" y="721" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#1e40af">changed</text>
+<text x="250" y="697" class="ts">Durable timer inside the workflow: wait for an override signal, or time out at wake_at</text>
+<text x="250" y="712" class="code">await workflow.wait_condition(lambda: self.override[id], timeout=wake_at - workflow.now())</text>
+<text x="250" y="727" class="lg">LangGraph: gates._timer() interrupt(wake_at) waits for the waker · here asyncio.TimeoutError = open</text>
+<rect x="44" y="740" width="808" height="52" rx="8" style="fill:#f8fafc;stroke:#cbd5e1 ;stroke-dasharray:5 3"/>
+<circle cx="64" cy="766.0" r="10" style="fill:#94a3b8;stroke:#ffffff;stroke-width:1.5"/><text x="64" y="770.1" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#ffffff">11</text>
+<text x="84" y="759" class="hb" text-decoration="line-through">Waker resumes timers</text>
+<rect x="84" y="768" width="33" height="15" rx="7.5" style="fill:#f1f5f9;stroke:#94a3b8"/><text x="100.4" y="779" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#475569">gone</text>
+<text x="250" y="755" class="ts">Not needed: the Temporal Server fires the timer; override and cancel arrive as signals</text>
+<text x="250" y="770" class="code">removed: waker.py, scripts/create_cron.py, trigger_waker.py · @workflow.signal override_timer</text>
+<text x="250" y="785" class="lg">LangGraph: cron → waker.sweep() → due_timer_resumes() → runs.create(resume) · ~60 lines + cron</text>
+<text x="44" y="814" class="sec">4 · FAILURE HANDLING</text>
+<rect x="44" y="822" width="808" height="52" rx="8" style="fill:#ffffff;stroke:#c2410c"/>
+<circle cx="64" cy="848.0" r="10" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="64" y="852.1" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#ffffff">12</text>
+<text x="84" y="841" class="hb">Crash and resume</text>
+<rect x="84" y="850" width="64" height="15" rx="7.5" style="fill:#ccfbf1;stroke:#0f766e"/><text x="115.9" y="861" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#115e59">automatic</text>
+<text x="250" y="837" class="ts">Worker dies → another worker replays history; finished activities aren&#x27;t re-run, in-flight ones retry</text>
+<text x="250" y="852" class="code">no resume code · start_to_close_timeout / heartbeat_timeout bound detection · fault: os._exit(137)</text>
+<text x="250" y="867" class="lg">LangGraph: thread status error → re-run the same thread (hard_kill_demo.py resume)</text>
+<rect x="44" y="880" width="808" height="52" rx="8" style="fill:#ffffff;stroke:#c2410c"/>
+<circle cx="64" cy="906.0" r="10" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="64" y="910.1" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#ffffff">13</text>
+<text x="84" y="899" class="hb">Saga compensation</text>
+<rect x="84" y="908" width="51" height="15" rx="7.5" style="fill:#dbeafe;stroke:#2563eb"/><text x="109.7" y="919" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#1e40af">changed</text>
+<text x="250" y="895" class="ts">try/except around the step loop; on StepFailure run the recorded compensations in reverse</text>
+<text x="250" y="910" class="code">except ActivityError: for c in reversed(comps): await workflow.execute_activity(compensate, c)</text>
+<text x="250" y="925" class="lg">LangGraph: route() → saga.next_compensation() → Send(mode=&quot;compensate&quot;) · same LIFO rule, saga.py reused</text>
+<text x="44" y="954" class="sec">5 · FINISH</text>
+<rect x="44" y="962" width="808" height="52" rx="8" style="fill:#dbeafe;stroke:#3b82f6"/>
+<circle cx="64" cy="988.0" r="10" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="64" y="992.1" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#ffffff">14</text>
+<text x="84" y="981" class="hb">Finalize and report</text>
+<rect x="84" y="990" width="33" height="15" rx="7.5" style="fill:#dcfce7;stroke:#16a34a"/><text x="100.4" y="1001" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#166534">same</text>
+<text x="250" y="977" class="ts">run() returns status succeeded / rolled_back / compensation_failed / failed plus the report</text>
+<text x="250" y="992" class="code">return Result(status, report) · @workflow.query report · saga.compensation_stack() reused</text>
+<text x="250" y="1007" class="lg">LangGraph: finalize node writes status + report into thread state</text>
+<rect x="44" y="1020" width="808" height="52" rx="8" style="fill:#fefce8;stroke:#ca8a04"/>
+<circle cx="64" cy="1046.0" r="10" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="64" y="1050.1" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#ffffff">15</text>
+<text x="84" y="1039" class="hb">Trace and evaluate</text>
+<rect x="84" y="1048" width="51" height="15" rx="7.5" style="fill:#dbeafe;stroke:#2563eb"/><text x="109.7" y="1059" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#1e40af">changed</text>
+<text x="250" y="1035" class="ts">LangSmith tracing unchanged inside activities; OpenTelemetry spans; Temporal Web UI replaces Studio</text>
+<text x="250" y="1050" class="code">interceptors=[temporalio.contrib.opentelemetry.TracingInterceptor()] · evals read handle.result()</text>
+<text x="250" y="1065" class="lg">LangGraph: LANGSMITH_TRACING + Studio time travel · Web UI offers Reset to an earlier event instead</text>
+<rect x="44" y="1078" width="808" height="52" rx="8" style="fill:#f5f3ff;stroke:#7c3aed"/>
+<circle cx="64" cy="1104.0" r="10" style="fill:#9333ea;stroke:#ffffff;stroke-width:1.5"/><text x="64" y="1108.1" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#ffffff">16</text>
+<text x="84" y="1097" class="hb">Continue-As-New</text>
+<rect x="84" y="1106" width="27" height="15" rx="7.5" style="fill:#f3e8ff;stroke:#9333ea"/><text x="97.3" y="1117" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#6b21a8">new</text>
+<text x="250" y="1093" class="ts">Very long runs roll over to a fresh history, carrying the current state, when the server suggests it</text>
+<text x="250" y="1108" class="code">if workflow.info().is_continue_as_new_suggested(): workflow.continue_as_new(state)</text>
+<text x="250" y="1123" class="lg">LangGraph: no equivalent needed · a thread&#x27;s checkpoints have no event-count limit</text>
+<path class="ln" d="M44 568.0 H30 V336.0 H42"/>
+<text x="22" y="452.0" class="tx" transform="rotate(-90 22 452.0)" text-anchor="middle">loop until no step is ready</text>
+<text x="876" y="104" class="sec">BRANCH POINTS</text>
+<rect x="876" y="114" width="380" height="152" rx="10" style="fill:#fef3c7;stroke:#d97706"/><text x="890" y="136" class="hb">Approval gate (Update)</text>
+<circle cx="1238" cy="132" r="10" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="1238" y="136.1" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#ffffff">9</text>
+<rect x="890" y="150" width="150" height="22" rx="11" style="fill:#ffffff;stroke:#d97706"/><text x="965.0" y="165" text-anchor="middle" style="font-size:10.5px;fill:#0f172a">wait_condition(decided)</text>
+<text x="1050" y="165" class="ts">Update approve(…) arrives</text>
+<path class="ln" d="M906 172 V195 H920"/>
+<rect x="922" y="184" width="120" height="22" rx="11" style="fill:#ffffff;stroke:#94a3b8"/><text x="982.0" y="199" text-anchor="middle" style="font-size:10.5px;fill:#0f172a">validator raises</text>
+<text x="1052" y="199" class="ts">update rejected, workflow untouched</text>
+<path class="ln" d="M906 195 V221 H920"/>
+<rect x="922" y="210" width="120" height="22" rx="11" style="fill:#dcfce7;stroke:#16a34a"/><text x="982.0" y="225" text-anchor="middle" style="font-size:10.5px;fill:#0f172a">approved: true</text>
+<text x="1052" y="225" class="ts">step succeeds → back to 4</text>
+<path class="ln" d="M906 221 V247 H920"/>
+<rect x="922" y="236" width="120" height="22" rx="11" style="fill:#fee2e2;stroke:#dc2626"/><text x="982.0" y="251" text-anchor="middle" style="font-size:10.5px;fill:#0f172a">approved: false</text>
+<text x="1052" y="251" class="ts">raise StepFailure → saga (13)</text>
+<rect x="876" y="282" width="380" height="178" rx="10" style="fill:#fff7ed;stroke:#c2410c"/><text x="890" y="304" class="hb">Timer gate (durable timer)</text>
+<circle cx="1238" cy="300" r="10" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="1238" y="304.1" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#ffffff">10</text>
+<rect x="890" y="318" width="150" height="22" rx="11" style="fill:#ffffff;stroke:#d97706"/><text x="965.0" y="333" text-anchor="middle" style="font-size:10.5px;fill:#0f172a">wait_condition(timeout)</text>
+<text x="1050" y="333" class="ts">what ends the wait?</text>
+<path class="ln" d="M906 340 V363 H920"/>
+<rect x="922" y="352" width="128" height="22" rx="11" style="fill:#dcfce7;stroke:#16a34a"/><text x="986.0" y="367" text-anchor="middle" style="font-size:10.5px;fill:#0f172a">TimeoutError</text>
+<text x="1060" y="367" class="ts">wake_at reached → window open → 4</text>
+<path class="ln" d="M906 363 V389 H920"/>
+<rect x="922" y="378" width="128" height="22" rx="11" style="fill:#dcfce7;stroke:#16a34a"/><text x="986.0" y="393" text-anchor="middle" style="font-size:10.5px;fill:#0f172a">override_timer</text>
+<text x="1060" y="393" class="ts">signal → open early</text>
+<path class="ln" d="M906 389 V415 H920"/>
+<rect x="922" y="404" width="128" height="22" rx="11" style="fill:#fee2e2;stroke:#dc2626"/><text x="986.0" y="419" text-anchor="middle" style="font-size:10.5px;fill:#0f172a">cancel_timer</text>
+<text x="1060" y="419" class="ts">signal → StepFailure → saga (13)</text>
+<path class="ln" d="M906 415 V441 H920"/>
+<rect x="922" y="430" width="128" height="22" rx="11" style="fill:#ffffff;stroke:#94a3b8"/><text x="986.0" y="445" text-anchor="middle" style="font-size:10.5px;fill:#0f172a">no worker at wake_at</text>
+<text x="1060" y="445" class="ts">timer fires when a worker returns</text>
+<rect x="876" y="476" width="380" height="236" rx="10" style="fill:#ffffff;stroke:#c2410c"/><text x="890" y="498" class="hb">Step failed → saga compensation</text>
+<circle cx="1238" cy="494" r="10" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="1238" y="498.1" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#ffffff">13</text>
+<text x="890" y="518" class="ts">ActivityError whose cause is ApplicationError(type=&quot;StepFailure&quot;)</text>
+<text x="890" y="534" class="ts">stops forward work. comps = compensations recorded as each</text>
+<text x="890" y="550" class="ts">step succeeded (plus the failed step if compensate_on_failure).</text>
+<rect x="890" y="564" width="118" height="22" rx="11" style="fill:#fee2e2;stroke:#dc2626"/><text x="949.0" y="579" text-anchor="middle" style="font-size:10.5px;fill:#0f172a">P5 upgrade fails</text>
+<path class="lo" d="M1010 575 H1022"/>
+<rect x="1024" y="564" width="98" height="22" rx="11" style="fill:#fff7ed;stroke:#c2410c"/><text x="1073.0" y="579" text-anchor="middle" style="font-size:10.5px;fill:#0f172a">C5 rollback</text>
+<path class="lo" d="M1124 575 H1136"/>
+<rect x="1138" y="564" width="98" height="22" rx="11" style="fill:#fff7ed;stroke:#c2410c"/><text x="1187.0" y="579" text-anchor="middle" style="font-size:10.5px;fill:#0f172a">C3 unstage</text>
+<text x="890" y="604" class="ts">Each compensation is an activity with its own RetryPolicy;</text>
+<text x="890" y="620" class="ts">a crash mid-rollback replays and carries on with the rollback.</text>
+<rect x="890" y="634" width="150" height="22" rx="11" style="fill:#dcfce7;stroke:#16a34a"/><text x="965.0" y="649" text-anchor="middle" style="font-size:10.5px;fill:#0f172a">all comps done</text>
+<text x="1052" y="649" class="ts">→ 14: status "rolled_back"</text>
+<rect x="890" y="662" width="150" height="22" rx="11" style="fill:#fee2e2;stroke:#dc2626"/><text x="965.0" y="677" text-anchor="middle" style="font-size:10.5px;fill:#0f172a">a compensation fails</text>
+<text x="1052" y="677" class="ts">→ 14: "compensation_failed"</text>
+<text x="890" y="702" class="tx">a human takes over (Web UI: inspect, signal, or Reset)</text>
+<rect x="876" y="728" width="380" height="176" rx="10" style="fill:#f1f5f9;stroke:#94a3b8"/><text x="890" y="750" class="hb">Which error goes where</text>
+<text x="890" y="772" class="code" style="fill:#0f172a">TransientInfraError</text>
+<circle cx="1066" cy="768" r="8" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="1066" y="771.4" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#ffffff">8</text>
+<text x="1080" y="772" class="tx">retried by the activity RetryPolicy</text>
+<text x="890" y="796" class="code" style="fill:#0f172a">StepFailure</text>
+<circle cx="1066" cy="792" r="8" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="1066" y="795.4" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#ffffff">13</text>
+<text x="1080" y="796" class="tx">non-retryable → saga, no retries</text>
+<text x="890" y="820" class="code" style="fill:#0f172a">worker crash / exit 137</text>
+<circle cx="1066" cy="816" r="8" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="1066" y="819.4" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#ffffff">12</text>
+<text x="1080" y="820" class="tx">replay on another worker, no code</text>
+<text x="890" y="844" class="code" style="fill:#0f172a">rejected / cancelled gate</text>
+<circle cx="1066" cy="840" r="8" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="1066" y="843.4" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#ffffff">13</text>
+<text x="1080" y="844" class="tx">workflow raises StepFailure → saga</text>
+<text x="890" y="868" class="code" style="fill:#0f172a">non-determinism error</text>
+<text x="1080" y="868" class="tx">workflow task retries until code fixed</text>
+<text x="890" y="892" class="tx">guard code changes with workflow.patched("id") or worker versioning</text>
+<rect x="876" y="920" width="380" height="170" rx="10" style="fill:#f5f3ff;stroke:#7c3aed"/><text x="890" y="942" class="hb">Proposed file layout (hypothetical)</text>
+<text x="890" y="966" class="code">temporal/workflows/orchestrator.py</text>
+<text x="1108" y="966" class="tx">workflow + gate handlers</text>
+<text x="890" y="988" class="code">temporal/activities/plan.py</text>
+<text x="1108" y="988" class="tx">plan_activity</text>
+<text x="890" y="1010" class="code">temporal/activities/run_step.py</text>
+<text x="1108" y="1010" class="tx">run_step, compensate</text>
+<text x="890" y="1032" class="code">temporal/worker.py</text>
+<text x="1108" y="1032" class="tx">Worker(task_queue=…)</text>
+<text x="890" y="1054" class="code">temporal/starter.py</text>
+<text x="1108" y="1054" class="tx">start, signal, update</text>
+<text x="890" y="1076" class="code">src/durable_orchestrator/*</text>
+<text x="1108" y="1076" class="tx">reused unchanged</text>
+<rect x="24" y="1146" width="1232" height="108" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="40" y="1168" class="hb">What changes, in short  ·  proposed design, not implemented</text>
+<text x="40" y="1188" class="ts">Same: registry, planner, sub-agents, idempotency keys, saga ordering and the report (2, 3, 5, 6, 14) — reused from src/durable_orchestrator. Changed: how a run starts, loops, retries, waits and</text>
+<text x="40" y="1204" class="ts">rolls back (1, 4, 8, 9, 10, 13, 15). Automatic: history and crash recovery need no app code (7, 12). Gone: the waker and its cron (11). New: Continue-As-New for very long histories (16).</text>
+<text x="40" y="1224" class="tx">Workflow code must be deterministic: no I/O, clock or random — use workflow.now() and activities. Hypothetical layout: temporal/workflows/orchestrator.py, temporal/activities/{plan,run_step,compensate}.py, temporal/worker.py, temporal/starter.py.</text>
+<text x="40" y="1240" class="tx">APIs checked against temporalio 1.38: execute_activity, RetryPolicy, wait_condition, workflow.wait, @workflow.update/.validator/signal/query, continue_as_new, info().is_continue_as_new_suggested, patched.</text>
+</svg>

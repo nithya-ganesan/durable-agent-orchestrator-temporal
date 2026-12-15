@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="960" viewBox="0 0 1280 960" font-family="Inter, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c2410c"/>
+    </marker>
+    <style>
+      .t  { font-size: 13px; fill: #0f172a; }
+      .ts { font-size: 11px; fill: #334155; }
+      .tx { font-size: 10px; fill: #64748b; }
+      .h  { font-size: 15px; font-weight: 700; fill: #0f172a; }
+      .hb { font-size: 13px; font-weight: 700; fill: #0f172a; }
+      .ln { stroke: #475569; stroke-width: 1.5; fill: none; marker-end: url(#arr); }
+      .lb { stroke: #475569; stroke-width: 1.5; fill: none; marker-end: url(#arr); marker-start: url(#arr); }
+      .lo { stroke: #c2410c; stroke-width: 1.6; fill: none; marker-end: url(#arrO); stroke-dasharray: 6 3; }
+    </style>
+  </defs>
+
+  <rect width="1280" height="960" fill="#ffffff"/>
+  <text x="24" y="34" font-size="20" font-weight="700" fill="#0f172a">Durable multi-agent orchestrator on Temporal + LangGraph sub-agents</text>
+  <text x="24" y="54" class="ts">Registry-driven plan · parallel phases with dependency gates · signal approvals · durable timers · replay-based crash resume · activity retries + idempotency · saga rollback</text>
+
+  <!-- ================= callers ================= -->
+  <rect x="24" y="74" width="330" height="74" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="38" y="96" class="hb">Operators / ITSM / CLI / Temporal UI</text>
+  <text x="38" y="114" class="ts">start_workflow(id=upgrade-…) · query pending gates</text>
+  <text x="38" y="131" class="tx">signal / update  approve(step, approver)</text>
+
+  <rect x="560" y="74" width="330" height="74" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="574" y="96" class="hb">External trigger (optional)</text>
+  <text x="574" y="114" class="ts">signal-with-start from CI · event bus</text>
+  <text x="574" y="131" class="tx">"override_timer" signal · no waker cron needed</text>
+
+  <!-- ================= Temporal Server ================= -->
+  <rect x="24" y="176" width="860" height="136" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="40" y="200" class="h">Temporal Server (self-hosted or Temporal Cloud)</text>
+  <text x="462" y="200" class="tx">history service · matching / task queues · durable timers · visibility</text>
+
+  <rect x="44" y="212" width="540" height="88" rx="8" fill="#ccfbf1" stroke="#0f766e"/>
+  <text x="58" y="232" class="hb">Event history (persistence DB)</text>
+  <text x="58" y="250" class="ts">WorkflowExecutionStarted · ActivityTaskScheduled / Completed ·</text>
+  <text x="58" y="265" class="ts">SignalReceived · UpdateAccepted · TimerStarted / TimerFired</text>
+  <text x="58" y="288" class="tx">= durable execution state (append-only; replayed on any worker)</text>
+
+  <rect x="600" y="212" width="264" height="88" rx="8" fill="#ffffff" stroke="#2563eb"/>
+  <text x="614" y="232" class="hb">Task queue "orchestrator"</text>
+  <text x="614" y="250" class="ts">workflow tasks + activity tasks</text>
+  <text x="614" y="265" class="ts" fill="#c2410c">durable timer fires → new workflow task</text>
+  <text x="614" y="288" class="tx">any worker can pick up any task</text>
+
+  <!-- ================= Worker ================= -->
+  <rect x="24" y="340" width="860" height="436" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="40" y="364" class="h">Worker process (this repo)</text>
+  <text x="250" y="364" class="tx">Worker(task_queue="orchestrator", workflows=[OrchestratorWorkflow], activities=[plan, run_step, compensate])</text>
+
+  <rect x="44" y="378" width="820" height="384" rx="10" fill="#ffffff" stroke="#3b82f6"/>
+  <text x="58" y="400" class="hb">Workflow: OrchestratorWorkflow  (deterministic; reads plan, never names a phase)</text>
+
+  <rect x="60" y="418" width="100" height="44" rx="6" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="110" y="437" class="t" text-anchor="middle">plan</text>
+  <text x="110" y="453" class="tx" text-anchor="middle">activity</text>
+  <rect x="190" y="418" width="130" height="44" rx="6" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="255" y="437" class="t" text-anchor="middle">ready-step loop</text>
+  <text x="255" y="453" class="tx" text-anchor="middle">deps met → schedule</text>
+  <rect x="356" y="412" width="220" height="58" rx="6" fill="#dbeafe" stroke="#3b82f6"/>
+  <rect x="362" y="418" width="220" height="58" rx="6" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="472" y="437" class="t" text-anchor="middle">run_step ×N activities</text>
+  <text x="472" y="452" class="tx" text-anchor="middle">asyncio.gather(…)</text>
+  <text x="472" y="466" class="tx" text-anchor="middle">RetryPolicy · non-retryable StepFailure</text>
+  <rect x="190" y="496" width="130" height="36" rx="6" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="255" y="519" class="t" text-anchor="middle">finalize</text>
+
+  <path class="ln" d="M160 440 H188"/>
+  <path class="ln" d="M320 428 H354"/>
+  <path class="ln" d="M362 458 H322"/>
+  <text x="325" y="447" class="tx">results</text>
+  <path class="ln" d="M255 462 V494"/>
+  <text x="262" y="482" class="tx">done / rolled back</text>
+
+  <!-- plan DAG -->
+  <text x="58" y="560" class="ts" font-weight="700">Plan derived from the registry (AI platform use case)</text>
+  <g font-size="10">
+    <rect x="58" y="580" width="50" height="28" rx="5" fill="#e0e7ff" stroke="#6366f1"/><text x="83.0" y="598.0" text-anchor="middle">P0</text>
+    <rect x="128" y="572" width="50" height="22" rx="5" fill="#e0e7ff" stroke="#6366f1"/><text x="153.0" y="587.0" text-anchor="middle">P1</text>
+    <rect x="128" y="600" width="50" height="22" rx="5" fill="#e0e7ff" stroke="#6366f1"/><text x="153.0" y="615.0" text-anchor="middle">P2</text>
+    <rect x="198" y="580" width="50" height="28" rx="5" fill="#e0e7ff" stroke="#6366f1"/><text x="223.0" y="598.0" text-anchor="middle">P3</text>
+    <rect x="268" y="568" width="80" height="24" rx="12" fill="#fef3c7" stroke="#d97706"/><text x="308.0" y="584.0" text-anchor="middle">P4a approval</text>
+    <rect x="268" y="600" width="80" height="24" rx="12" fill="#fef3c7" stroke="#d97706"/><text x="308.0" y="616.0" text-anchor="middle">P4b window</text>
+    <rect x="368" y="580" width="50" height="28" rx="5" fill="#e0e7ff" stroke="#6366f1"/><text x="393.0" y="598.0" text-anchor="middle">P5</text>
+    <rect x="438" y="580" width="50" height="28" rx="5" fill="#e0e7ff" stroke="#6366f1"/><text x="463.0" y="598.0" text-anchor="middle">P6</text>
+  </g>
+  <g class="ln" style="stroke-width:1.2">
+    <path d="M108 589 L126 584"/>
+    <path d="M108 600 L126 609"/>
+    <path d="M178 584 L196 589"/>
+    <path d="M178 610 L196 600"/>
+    <path d="M248 589 L266 582"/>
+    <path d="M248 600 L266 610"/>
+    <path d="M348 582 L366 589"/>
+    <path d="M348 612 L366 600"/>
+    <path d="M418 594 L436 594"/>
+  </g>
+  <text x="58" y="644" class="tx">same column = parallel activities (asyncio.gather) · amber = wait_condition gates</text>
+
+  <text x="58" y="672" class="ts" font-weight="700" fill="#b45309">Gates = workflow.wait_condition (no interrupt, no waker)</text>
+  <text x="58" y="689" class="ts">P4a approval: wait_condition(lambda: approved) ← Signal / Update</text>
+  <text x="58" y="705" class="ts">P4b window: workflow.sleep / wait_condition(timeout=until)</text>
+  <text x="58" y="721" class="tx">→ a durable timer recorded in the event history; nothing polls for it</text>
+
+  <text x="560" y="498" class="ts" font-weight="700" fill="#c2410c">Saga (design pattern in workflow code)</text>
+  <text x="560" y="514" class="ts" fill="#c2410c">step succeeds → record its compensation</text>
+  <text x="560" y="529" class="ts" fill="#c2410c">StepFailure → run compensations in reverse</text>
+  <text x="560" y="544" class="ts" fill="#c2410c">as activities: P5 fails → C5 rollback →</text>
+  <text x="560" y="559" class="ts" fill="#c2410c">C3 unstage → "rolled_back"</text>
+  <text x="560" y="586" class="ts" font-weight="700">Kill switch</text>
+  <text x="560" y="602" class="ts">worker crash → another worker replays the</text>
+  <text x="560" y="617" class="ts">history → completed activities aren't re-run;</text>
+  <text x="560" y="632" class="ts">only in-flight activities retry</text>
+  <text x="560" y="658" class="ts" font-weight="700">Lost response</text>
+  <text x="560" y="674" class="ts">activities are at-least-once → same</text>
+  <text x="560" y="689" class="ts">idempotency key (workflow_id/step/op)</text>
+  <text x="560" y="704" class="ts">→ no double apply</text>
+
+  <!-- ================= right column ================= -->
+  <rect x="910" y="74" width="346" height="140" rx="10" fill="#f5f3ff" stroke="#7c3aed"/>
+  <text x="926" y="96" class="hb">registry/agents.yaml</text>
+  <text x="926" y="116" class="ts">goals: upgrade.verified · certs.verified</text>
+  <text x="926" y="133" class="ts">agents declare requires / provides artifacts</text>
+  <text x="926" y="150" class="ts">kind: agent | gate (approval, timer) | compensator</text>
+  <text x="926" y="167" class="ts">compensated_by · tools</text>
+  <text x="926" y="190" class="tx">unchanged · read inside the plan activity,</text>
+  <text x="926" y="203" class="tx">so the workflow itself stays deterministic</text>
+
+  <rect x="910" y="230" width="346" height="240" rx="10" fill="#ffffff" stroke="#7c3aed"/>
+  <text x="926" y="252" class="hb">Sub-agents (create_agent, one per entry)</text>
+  <g font-size="11" fill="#0f172a">
+    <text x="926" y="272">P0 discovery · P1 pre-check · P2 backup verify</text>
+    <text x="926" y="289">P3 prepare &amp; stage · P5 upgrade · P6 verify health</text>
+    <text x="926" y="306">C5 rollback · C3 unstage   (compensators)</text>
+    <text x="926" y="323">CR1–CR4 cert rotation   (second use case)</text>
+  </g>
+  <text x="926" y="345" class="ts">model: SUBAGENT_MODEL (LLM) or scripted (deterministic)</text>
+  <text x="926" y="362" class="ts">called inside activities: LLM and tool calls are</text>
+  <text x="926" y="377" class="ts">non-deterministic, so never in workflow code</text>
+  <rect x="926" y="390" width="314" height="70" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="940" y="408" class="hb">Mock AI platform tools (no real infra)</text>
+  <text x="940" y="425" class="ts">side effects → MockPlatform.apply(idempotency_key)</text>
+  <text x="940" y="440" class="ts">fault injection: kill · lose_response · fail</text>
+  <text x="940" y="453" class="tx">src/mock_platform/</text>
+
+  <rect x="910" y="490" width="346" height="80" rx="10" fill="#ccfbf1" stroke="#0f766e"/>
+  <text x="926" y="511" class="hb">Postgres "App store" (external)</text>
+  <text x="926" y="528" class="ts">mock cluster state · idempotency ledger</text>
+  <text x="926" y="543" class="ts">(workflow_id/step/op → requests, applied, result)</text>
+  <text x="926" y="561" class="tx">Temporal is not a key-value store → app data lives here</text>
+
+  <rect x="910" y="586" width="346" height="190" rx="10" fill="#fefce8" stroke="#ca8a04"/>
+  <text x="926" y="607" class="hb">LangSmith + Temporal Web UI</text>
+  <text x="926" y="626" class="ts">LangSmith: tracing of every sub-agent and tool call;</text>
+  <text x="926" y="641" class="ts">datasets + experiments (evals/run_evals.py)</text>
+  <text x="940" y="656" class="tx">outcome · gates respected · exactly once · known-good state</text>
+  <text x="926" y="679" class="ts">Temporal Web UI: workflow history, pending</text>
+  <text x="926" y="694" class="ts">signals and timers, stack trace, Reset to an</text>
+  <text x="926" y="709" class="ts">earlier event (instead of Studio time travel)</text>
+  <text x="926" y="733" class="tx">OpenTelemetry interceptor → workflow + activity spans</text>
+  <text x="926" y="748" class="tx">alongside the LangSmith agent traces</text>
+  <text x="926" y="764" class="tx">LANGSMITH_TRACING=true · temporal server start-dev → :8233</text>
+
+  <!-- ================= arrows ================= -->
+  <path class="ln" d="M200 148 V174"/>
+  <text x="206" y="166" class="tx">start_workflow · signal / update · query</text>
+  <path class="lo" d="M720 148 V174"/>
+  <text x="726" y="166" class="tx" fill="#c2410c">signal-with-start · override_timer</text>
+  <path class="lb" d="M780 338 V302"/>
+  <text x="786" y="326" class="tx">long-poll / complete</text>
+  <path class="ln" d="M910 120 H 897 V 332 H 34 V 440 H 58"/>
+  <text x="60" y="327" class="tx">plan activity reads the registry</text>
+  <path class="ln" d="M582 446 H908"/>
+  <text x="640" y="440" class="tx">activity invokes the step's sub-agent</text>
+  <path class="ln" d="M1080 470 V488"/>
+  <text x="1086" y="483" class="tx">tools read/write</text>
+  <path class="ln" d="M884 740 H908"/>
+  <text x="886" y="734" class="tx">traces</text>
+
+  <!-- legend -->
+  <rect x="24" y="790" width="1232" height="156" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="40" y="814" class="hb">Who handles what</text>
+  <text x="40" y="836" class="ts"><tspan font-weight="700">Temporal (platform):</tspan> event history and deterministic replay, task queues and workers, activity retries and timeouts, durable timers, signals / updates / queries,</text>
+  <text x="40" y="853" class="ts">schedules, Temporal Web UI, visibility, workflow versioning (patched() / worker versioning), self-hosted server or Temporal Cloud.</text>
+  <text x="40" y="878" class="ts"><tspan font-weight="700">This repo (application code):</tspan> registry + planner activity, generic run_step activity, gate signal / update handlers, saga compensation (~40 lines),</text>
+  <text x="40" y="895" class="ts">idempotency keys + an idempotent downstream API, fault injection, evaluators.  <tspan font-weight="700">Removed:</tspan> waker graph + cron.</text>
+  <text x="40" y="918" class="tx">Workflow code must be deterministic (no I/O, clock or random; use workflow.now() and activities). A Reset replays from an earlier event, which is coarser than Studio's edit-state-and-fork.</text>
+  <text x="40" y="934" class="tx">Dashed orange = timer override path. Durable timers fire inside Temporal, so nothing has to wake the workflow; an operator can still short-circuit the window with a signal.</text>
+<g id="step-badges"><g><rect x="1040" y="40" width="216" height="24" rx="12" style="fill:#fff1f2;stroke:#e11d48"/><circle cx="1056" cy="52" r="8.5" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="1056" y="55.8" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#ffffff">n</text><text x="1070" y="56" style="font-size:11px;fill:#9f1239">= step n in workflow-steps.png</text></g><circle cx="186" cy="161" r="8.5" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="186" y="164.8" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#ffffff">1</text><circle cx="340" cy="88" r="8.5" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="340" y="91.8" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#ffffff">1</text><circle cx="1244" cy="88" r="8.5" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="1244" y="91.8" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#ffffff">2</text><circle cx="62" cy="416" r="8.5" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="62" y="419.8" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#ffffff">3</text><circle cx="192" cy="416" r="8.5" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="192" y="419.8" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#ffffff">4</text><circle cx="364" cy="410" r="8.5" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="364" y="413.8" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#ffffff">5</text><circle cx="1244" cy="244" r="8.5" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="1244" y="247.8" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#ffffff">5</text><circle cx="1228" cy="402" r="8.5" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="1228" y="405.8" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#ffffff">6</text><circle cx="1244" cy="504" r="8.5" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="1244" y="507.8" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#ffffff">6</text><circle cx="572" cy="224" r="8.5" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="572" y="227.8" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#ffffff">7</text><circle cx="548" cy="654" r="8.5" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="548" y="657.8" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#ffffff">8</text><circle cx="358" cy="570" r="8.5" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="358" y="573.8" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#ffffff">9</text><circle cx="340" cy="110" r="8.5" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="340" y="113.8" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#ffffff">9</text><circle cx="358" cy="626" r="8.5" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="358" y="629.8" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#ffffff">10</text><circle cx="852" cy="224" r="8.5" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="852" y="227.8" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#ffffff">11</text><circle cx="876" cy="88" r="8.5" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="876" y="91.8" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#ffffff">11</text><circle cx="548" cy="582" r="8.5" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="548" y="585.8" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#ffffff">12</text><circle cx="548" cy="494" r="8.5" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="548" y="497.8" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#ffffff">13</text><circle cx="192" cy="494" r="8.5" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="192" y="497.8" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#ffffff">14</text><circle cx="1244" cy="600" r="8.5" style="fill:#e11d48;stroke:#ffffff;stroke-width:1.5"/><text x="1244" y="603.8" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#ffffff">15</text></g>
+</svg>
